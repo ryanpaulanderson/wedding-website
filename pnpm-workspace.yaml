@@ -6,6 +6,9 @@ overrides:
   "@vercel/blob>undici": ^6.28.1
   "ajv>fast-uri": ^3.1.8
   "minimatch@3>brace-expansion": ^1.1.21
+  # Patched versions for Dependabot alerts #49, #51, #54, and #55.
+  "cross-spawn@7": ^7.1.1
+  "sharp>semver": ^7.8.6
 
 allowBuilds:
   "@prisma/engines": true
