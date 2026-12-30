@@ -15,7 +15,8 @@ concurrency:
 
 jobs:
   quality:
-    runs-on: ubuntu-latest
+    # Playwright browsers and their system libraries must target the same Ubuntu release.
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
       DATABASE_URL: postgresql://wedding:wedding@127.0.0.1:5432/wedding?schema=public
@@ -74,10 +75,12 @@ jobs:
       - name: Build application
         run: pnpm build
 
-      - name: Get Playwright version
-        id: playwright-version
+      - name: Get Playwright cache metadata
+        id: playwright-cache
         run: |
+          . /etc/os-release
           PLAYWRIGHT_VERSION="$(pnpm exec playwright --version)"
+          echo "platform=${ID}-${VERSION_ID}" >> "$GITHUB_OUTPUT"
           echo "version=${PLAYWRIGHT_VERSION#Version }" >> "$GITHUB_OUTPUT"
 
       - name: Restore Playwright browser cache
@@ -85,7 +88,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ steps.playwright-version.outputs.version }}
+          key: ${{ steps.playwright-cache.outputs.platform }}-${{ runner.arch }}-playwright-${{ steps.playwright-cache.outputs.version }}
 
       - name: Install Playwright system dependencies
         run: pnpm exec playwright install-deps chromium firefox webkit
